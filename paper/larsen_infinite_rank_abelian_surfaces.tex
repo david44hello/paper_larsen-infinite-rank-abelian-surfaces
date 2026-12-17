@@ -1,0 +1,495 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Larsen's Infinite-Rank Conjecture Holds for Abelian Surfaces in Every Characteristic},
+  pdfauthor={Dave Goel}
+}
+
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+
+\newtheorem{introthm}{Theorem}
+\renewcommand{\theintrothm}{\Alph{introthm}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark*}{Remark}
+
+\title[Larsen's Conjecture for Abelian Surfaces]{Larsen's Infinite-Rank Conjecture Holds for Abelian Surfaces in Every Characteristic}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11G10, 14K15; Secondary 11G05, 12E25, 12E30, 05D10}
+\keywords{abelian varieties, infinite rank, Larsen's conjecture, finitely generated Galois groups, Artin--Schreier--Witt covers, Hilbert irreducibility, Ramsey theory for vector spaces}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Let $F$ be a field which is not algebraic over a finite field and whose absolute Galois group is topologically finitely generated. We prove that every elliptic curve and every abelian surface over $F$ has infinite rank. This establishes Larsen's infinite-rank conjecture in dimension two and its positive-characteristic analogue in dimensions one and two. More generally the theorem holds for any abelian variety which geometrically admits a nonconstant map from a smooth projective curve with an abelian Galois map to the projective line. This includes all hyperelliptic Jacobians and allows arbitrary wild ramification. No splitting or rationality assumption on the branch points is needed.
+
+For every finite Galois extension $E/F$ the rational Mordell--Weil space over $E$ contains infinitely many independent copies of the regular representation of $\operatorname{Gal}(E/F)$. Already the points of bounded degree over a single finitely generated field of definition suffice. Over a number field $k$ we give a uniform quantitative form. For a fixed such variety over $k$ and every fixed generator bound $r$, the field fixed by any $r$ elements of the absolute Galois group of $k$ contains at least $\exp(cH)$ independent points of degree at most $D$ over $k$ and canonical height at most $H$ for all sufficiently large $H$. The constants are independent of the chosen elements.
+
+The proof separates the conjugate fibres before taking traces. In positive characteristic we prove a simultaneous specialization theorem for Kummer and Artin--Schreier--Witt covers. A Ramsey theorem for finite vector spaces makes the values of the wild characters constant on all nonempty subsets of a cube. Bounded additive differences force this constant to vanish, including for characters of arbitrary prime-power order. Key combinatorial and algebraic steps of the proofs are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{Theorems A, B and C themselves are not formalized; the main combinatorial and algebraic steps of their proofs are verified in Lean~4, with no assumption beyond their stated hypotheses. Checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Verified: the class-level forms of Proposition~3.1 in every characteristic (power and Artin--Schreier--Witt classes); Lemma~4.1 (for polynomial coordinates and Witt vectors) and Lemma~4.2; the choice of translation in Lemma~5.1; and the independence and counting steps of Sections~6 and~7, including~(13). Lean source: \url{https://github.com/david44hello/paper_larsen-infinite-rank-abelian-surfaces/tree/v201/lean}}
+
+\section{Introduction}\label{sec:1}
+
+\begin{itemize}
+\item We establish the infinite-rank conjecture of Larsen in dimension two and its positive-characteristic analogue in dimensions one and two, including the isotrivial case over fields that are not locally finite.
+\item We construct independent free orbits of points for every finite Galois quotient. The construction works in arbitrary dimension under a geometric condition on a single curve, allowing wild ramification.
+\item Over number fields we prove an exponential lower bound in the canonical height cutoff that is uniform over all tuples of a prescribed length.
+\end{itemize}
+
+\subsection{Statements}\label{sec:1.1}
+
+Write $G_F=\operatorname{Gal}(F^{\mathrm{sep}}/F)$ with its profinite topology. A locally finite field is an algebraic extension of a finite field. All ranks are dimensions after tensoring with $\mathbb Q$. A family of points is independent if its images after tensoring are linearly independent. Thus even a relation with torsion right side is excluded. Our geometric condition on $A/F$ is
+
+\begin{equation}\tag{1}\label{eq:1}
+  C \xrightarrow{\,f\,} \mathbb P^1,\qquad
+  C \xrightarrow{\,\phi\,} A_{\overline F}.
+\end{equation}
+
+Both maps are over $\overline F$. The curve is smooth, connected and projective, $f$ is finite Galois with abelian deck group, and $\phi$ is nonconstant. We require no field of definition for (1) beyond the algebraic closure. In particular the curve need not have a model over $F$. Necessarily $C$ has positive genus, since a rational curve has constant image in an abelian variety. Equivalently the Jacobian of such a cover has a nonzero homomorphism to $A_{\overline F}$, by the universal property and generation by the Abel image.
+
+\begin{introthm}\label{thm:A} Let $F$ be a field which is not locally finite. Suppose $G_F$ is topologically finitely generated. If $A/F$ satisfies (1), then $A(F)$ has infinite rank. This holds for all elliptic curves, all abelian surfaces, and all Jacobians of hyperelliptic curves of positive genus over $F$.
+\end{introthm}
+
+\begin{introthm}\label{thm:B} With these hypotheses, let $E/F$ be any finite Galois extension with group $\Delta$. There exist a subfield $k_0\subseteq F$ finitely generated over its prime field and defining $A$, a positive integer $D$ and a sequence $P_i\in A(E)$ such that
+\begin{equation}\tag{2}\label{eq:2}
+   \{\,\sigma P_i : i\ge1,\ \sigma\in\Delta\,\}
+\end{equation}
+is independent as an indexed family and every indicated point has degree at most $D$ over $k_0$. Here and below the degree is that of the field of coordinates in a fixed model over the given ground. The field and bound may depend on $E$, but are fixed for the entire sequence. Thus $A(E)\otimes\mathbb Q$ contains a direct sum of countably many copies of the regular representation. Already $A(E)$ contains their integral analogues as a submodule.
+\end{introthm}
+
+In A and B finite generation may be weakened to
+\begin{equation}\tag{3}\label{eq:3}
+   |\operatorname{Hom}_{\mathrm{cont}}(G_U,\mathbb Z/m)|<\infty
+   \quad\text{for every finite separable } U/F\text{ and }m\ge1.
+\end{equation}
+Indeed an open subgroup of a topologically finitely generated profinite group is again topologically finitely generated, by the coset rewriting argument on a dense finitely generated subgroup. Only finitely many $m$ are needed once a cover is fixed. Condition (3) also holds if $F$ has just finitely many separable extensions of each degree inside $F^\mathrm{sep}$, by considering the kernels.
+
+\begin{introthm}\label{thm:C} Let $k$ be a number field, $A/k$ satisfy (1) over $\bar k$, and fix a canonical height $\widehat h$ for a symmetric ample line bundle defined over $k$. Given an integer $r\ge0$ there are $D\ge1$, $c>0$ and $H_0$ such that for any closed subgroup $\Pi\subseteq G_k$ generated topologically by at most $r$ elements, and any real $H_{\mathrm{max}}\ge H_0$, the fixed field $F=\bar k^\Pi$ satisfies
+\begin{equation}\tag{4}\label{eq:4}
+ \dim_{\mathbb Q}\operatorname{span}_{\mathbb Q}
+ \{P\otimes1:P\in A(F),\ [k(P):k]\le D,\ \widehat h(P)\le H_{\mathrm{max}}\}
+             \ \ge\ \exp(cH_{\mathrm{max}}).
+\end{equation}
+The degree bound can be taken independent of $r$.
+\end{introthm}
+
+\begin{remark*} The height is logarithmic. A height ball of bounded degree is finite by Northcott. An upper bound exponential in $H_{\mathrm{max}}$ with other constants follows by taking projective coordinates and counting bounded-degree minimal polynomials of their ratios with coefficients of size $\exp(O(H_{\mathrm{max}}))$. Indeed a fixed very ample power gives projective height $O(H_{\mathrm{max}}+1)$, and the coefficients of a primitive minimal polynomial of bounded degree are bounded by a constant times its Mahler measure, as one sees from the elementary symmetric functions of the roots. In particular (4) gives the exponential scale, with no assertion about the best exponent.
+\end{remark*}
+
+\subsection{Context}\label{sec:1.2}
+
+Larsen \cite{L} proposed the infinite-rank problem. We follow the formulations in Im--Larsen \cite[Conjectures 1--4]{IL21}, including the distinction in positive characteristic. The classical theorem of Frey and Jarden \cite{FJ} treats almost every tuple. The cyclic case in characteristic different from two is due to Im--Larsen \cite{IL08}, who already use descent through sums of conjugate points. Their Theorem 1.6 describes eigenvalues for a single automorphism over an infinite finitely generated field of characteristic different from two. Over fields finitely generated over $\mathbb Q$, \cite[Theorem 2]{IL21} describes the representation of the free group on the generators for almost every tuple. In (2) the group is the actual finite quotient of the given Galois group. Representations violating relations in that group cannot be expected.
+
+The finite list of affine functions in Im--Larsen \cite[Proposition 2]{IL13} is the starting point of the proof. Their Theorem 8 treats maps from split hyperelliptic curves away from characteristic two. Corollary 10 obtains a surface result after preliminary finite extension in characteristic zero and for ordinary surfaces in odd characteristic. The July 2026 version of Im--Larsen \cite[Theorem 1.2]{IL26} treats arbitrary elliptic curves in characteristic zero, using a finite list, trace, virtual freeness and reduction at auxiliary primes. Theorem A recovers this dimension-one result by separating the conjugate fibres directly. The end of their introduction specifically raises the extension to surfaces. We cite \cite{IL26} for comparison only. By Pirola \cite{Pi}, a very general complex abelian variety of dimension at least three admits no nonconstant map from a hyperelliptic curve, as discussed in \cite{IL21}. Whether the broader condition (1) holds for such a variety is left open here. Any abelian variety with a positive-dimensional geometric isogeny factor of dimension at most two satisfies (1) by Lemma 2.1 and composition with an isogeny.
+
+\subsection{The two fields in the proof}\label{sec:1.3}
+
+Passing to a finite extension where the branch points split presents a difficulty. A point found there can have zero trace, even if it has infinite order. We prescribe two properties of the same specialized fibre. It must split over a large auxiliary field $U$ finite over $F$. Over a much smaller finitely generated field $L\subset U$ it must give a full Galois extension independent of its other conjugates. These properties are compatible because the first is guaranteed for \emph{some} member of a finite list for every parameter outside a finite set, and the second can be imposed on \emph{every} member of the list by Hilbert irreducibility.
+
+In positive characteristic ordinary power classes omit the wild part of the cover. An Artin--Schreier--Witt term at a pole is a function of the reciprocal of the distance to that pole. An affine substitution puts the variable scale in its numerator. The two colorings in \S4 make use of that dependence. A reduced echelon basis will keep a denominator fixed while the last basis vector ranges over a punctured cube. This is what permits an argument for arbitrary Witt length.
+
+\section{Geometry and torsion}\label{sec:2}
+
+\subsection{The geometric input in dimension two}\label{sec:2.1}
+
+\begin{lemma}\label{lem:2.1} Every elliptic curve and every abelian surface satisfies (1), including in characteristic two.
+\end{lemma}
+
+\begin{proof} Work over the algebraic closure. For an elliptic curve use its quotient by inversion. Inversion is a nonidentity automorphism even in characteristic two since multiplication by two is finite and surjective. The quotient map has degree two and rational target, for instance by the linear system of twice the origin. The same construction works if the variety contains an elliptic curve. This treats nonsimple surfaces.
+
+Let $A$ be a simple surface. There is an isogeny from $A$ to a principally polarized surface $A_0$ over this algebraic closure, by \cite[p. 234, Corollary 1]{Mu}, also recalled in \cite[remark after Theorem 2.4.1]{Oo}. This is the assertion with finite kernel \emph{schemes}. One must allow polarization degree divisible by the characteristic. The prime-to-characteristic argument of \cite[Corollary 16.10 in the revised text]{Mi} alone would not give that case. There is a reverse isogeny $A_0\to A$, by factoring a multiplication map through the first isogeny \cite[\S8]{Mi}. The surface $A_0$ is simple as well.
+
+Take an ample line bundle inducing the principal polarization. The degree formula and Riemann--Roch \cite[Theorem 13.3(a),(b)]{Mi} give $\chi(\mathcal L)^2=1$ and $\chi(\mathcal L)=\mathcal L^2/2$ for this bundle $\mathcal L$. Ampleness gives positive self-intersection, hence $\chi(\mathcal L)=1$ and $\mathcal L^2=2$. It has a section, for example by Serre duality on the surface, since the canonical bundle is trivial and the inverse ample bundle has no nonzero sections. Let $\Theta$ be the effective divisor of such a section. If $Z$ is any integral curve on $A_0$, its normalization has genus at least two. A map from the line is constant, and a morphism from an elliptic curve is a homomorphism after translation \cite[\S\S2--3]{Mi}. The latter would give an elliptic subvariety if nonconstant. By adjunction
+\[
+                 Z^2=2p_a(Z)-2\ge 2.
+\]
+Distinct effective integral curves on the smooth surface have nonnegative intersection. Expanding $\Theta^2=2$ now shows that $\Theta$ is reduced and irreducible. Its arithmetic genus is two, equal to the genus of the normalization, so it is smooth. These arguments use the usual adjunction and genus formulas \cite[IV--V]{Ha}.
+
+The canonical pencil on a smooth genus-two curve is base point free and has degree two. Indeed Riemann--Roch gives $h^0(K_\Theta-P)=h^0(P)=1$ for each point $P$, whereas $h^0(K_\Theta)=2$. A purely inseparable degree-two map to the line in characteristic two would identify the rational function field with the subfield of squares in the curve field, since the latter has index two over a perfect constant field. This would make the curve rational. Thus the pencil is separable, hence Galois of order two. The inclusion of $\Theta$ followed by the reverse isogeny remains nonconstant.
+\end{proof}
+
+For a hyperelliptic curve of positive genus the same separability observation applies. Use the Abel map after choosing a geometric point. This is nonconstant, since two distinct linearly equivalent degree-one points would give a degree-one function.
+
+\subsection{Torsion and movement inside a fibre}\label{sec:2.2}
+
+\begin{lemma}[Im--Larsen]\label{lem:2.2} For an abelian variety over an infinite field $L$ finitely generated over its prime field, only finitely many torsion points are defined in separable extensions of $L$ of degree at most a given $b_0$.
+\end{lemma}
+
+\begin{proof} This is \cite[Proposition 6]{IL13}. We recall a proof that avoids any divisibility assumption on the $p$-torsion in the separable closure of an imperfect field. In particular, over imperfect $L$ a point of $A(L^{\mathrm{sep}})[p^\infty]$ need not admit a compatible tower of $p$-division points there. We construct a tower only under the hypothesis of unbounded orders.
+
+Spread the variety to an abelian scheme over a regular integral scheme of finite type over $\mathbb F_p$ in positive characteristic or over $\mathbb Z$ in characteristic zero, using a nonempty open in the regular locus of a model of $L$. Choose a closed point with finite residue field of characteristic $l$. For a finite separable extension of degree at most $b_0$, take a regular flag at the closed point in the original base and specialize one discrete valuation at a time. In the regular local ring a regular system of parameters gives successive prime ideals by taking initial segments, with regular quotients. The resulting chain of fraction fields uses discrete valuations with final residue the chosen finite field. Extend each valuation in turn, proceeding on the residue extension. The residue degrees at each stage over the corresponding base field are at most $b_0$ by the fundamental inequality. This inequality requires no separability of the intermediate residue extensions.
+
+Properness permits each specialization. Prime-to-$l$ torsion keeps its order at every stage because it lies in a finite \'{e}tale group scheme there. Equivalently pass to the strict henselization and use injectivity of reduction on such torsion. There are only finitely many extensions of the final finite field of degree at most $b_0$, so these orders are bounded. Finiteness of the kernels of multiplication then bounds the set of such points.
+
+If $l$-primary orders were unbounded, form the tree with level $j$ consisting of all points in $A(L^{\mathrm{sep}})$ of exact order $l^j$ and of degree at most $b_0$ over $L$, linked downward by multiplication by $l$. It has finite levels by finiteness of multiplication, a single root and arbitrarily long branches. Choosing recursively a child with descendants arbitrarily far down gives an infinite path. Its nested fields have bounded degrees and therefore stabilize. A single finitely generated field would then have infinite rational torsion on an abelian variety. This contradicts the Mordell--Weil theorem over finitely generated fields. In positive characteristic apply Lang--N\'{e}ron \cite[Theorem 1]{Ka} over the finite algebraic constant field, over which the extension is regular and the trace has only finitely many rational points. In characteristic zero apply it over the algebraic constant number field and use the number-field Mordell--Weil theorem for the trace. Taking the two primary parts proves the lemma.
+\end{proof}
+
+\begin{lemma}\label{lem:2.3} Let $L$ be an infinite field finitely generated over its prime field. Suppose $C,f,\phi$ in (1) and all elements of the deck group $B$ are defined over $L$. There is a $\delta\in B$ such that for all but finitely many $z\in L$ away from the branch locus and every $P$ over $z$ the point
+\begin{equation}\tag{5}\label{eq:5}
+                         \phi(\delta P)-\phi(P)
+\end{equation}
+has infinite order.
+\end{lemma}
+
+\begin{proof} If every difference map were constant its values would define a homomorphism $B\to A(\bar L)$. Then $[|B|]\phi$ would be invariant and descend to a rational map from $\mathbb P^1$ to $A$, hence would be constant. Multiplication is finite, so this contradicts nonconstancy. Choose a nonconstant difference. On \'{e}tale fibres the points have separable degree at most $|B|$ over $L$. By Lemma 2.2 only finitely many torsion values can occur in (5). The inverse image of each under the nonconstant difference map is finite. Exclude the images of those points in the base.
+\end{proof}
+
+\section{Simultaneous splitting by a finite list}\label{sec:3}
+
+Let $L$ be an infinite field of definition of a geometric abelian cover of the line. We may enlarge the field by a finite extension to prepare the equations, before specifying the large field in the next proposition. Over a perfect base the enlargement can be made separable. For the moment assume the preparation below is already over $L$.
+
+\begin{proposition}\label{prop:3.1} Work in the prepared coordinate of \S3.1, in which $\infty$ is unramified and the defining functions are regular there. All characters are continuous with values in finite discrete cyclic groups. Let $U/L$ be any extension with only finitely many characters of each fixed finite order on $G_U$. There is a finite list $\Lambda$ of affine polynomials of degree one in $L[T]$ and a finite exceptional set $S\subset L$ with the following property. For $T\in L\setminus S$ some $\lambda\in\Lambda$ gives a fibre of $f$ over $\lambda(T)$ which is \'{e}tale and splits completely over $U$. One may require all the candidates to avoid any prescribed finite set in the line, possibly by increasing $S$. Only upper bounds for the numbers of characters of the cyclic orders occurring below are needed to choose the same list and exceptional set for a family of fields $U$.
+\end{proposition}
+
+\subsection{Preparing the cover}\label{sec:3.1}
+
+Choose the cover, all the deck transformations and the morphism to the abelian variety over a finite extension of an initial field of definition. The geometrically connected Galois cover is then Galois with constant deck group $B$, since it has $|B|$ automorphisms over its base. Take cyclic prime-power quotients from a product decomposition of $B$. Their joint characters separate elements of $B$. Over the \'{e}tale locus, after choosing any geometric point of a fibre, Galois acts by translations in the regular $B$-set because the deck action is defined over the field. Thus it suffices to split all the cyclic quotients.
+
+For the prime-to-characteristic factors adjoin the requisite roots of unity. By Kummer theory the generic equations are $y^b=R(z)$ with $b$ prime to the characteristic. For a cyclic quotient of order $p^e$ in characteristic $p$ use the Artin--Schreier--Witt equation
+\[
+              (\operatorname{Fr}-1)\mathbf y=\mathbf R(z)
+                 \quad\text{in }W_e,\qquad \mathbf R\in W_e(L(z)).
+\]
+Here $W_e$ denotes the additive group of length-$e$ $p$-typical Witt vectors and Frobenius acts by $p$th powers on coordinates. We recall the exact sequence as in \cite[\S2.B]{Po}. Over a separable closure the map $\operatorname{Fr}-1$ is surjective, by solving separable equations successively in the triangular Witt coordinates. Its kernel $W_e(\mathbb F_p)$ is cyclic of order $p^e$. The successive additive quotients of the Verschiebung filtration are copies of the additive group, so additive Hilbert 90 gives vanishing of the first cohomology of the Witt vectors over the separable closure. Consequently the group of characters with values in $\mathbb Z/p^e$ is canonically identified with the Witt quotient. The analogous Kummer quotient follows from multiplicative Hilbert 90. These facts hold without perfection of the field.
+
+Replace $f$ by $\mu\circ f$ for a M\"{o}bius transformation $\mu$ over $L$ taking a point outside all the zeros and poles of the nonzero tame functions, poles of the Witt coordinates, and branch points to infinity. The list is affine in this new coordinate. Split the finite support of the equations by a further finite extension. For tame equations divide by the constant value at infinity after adjoining its $b$th root. We obtain
+\begin{equation}\tag{6}\label{eq:6}
+      y^b=\prod_{i=1}^m(z-a_i)^{c_i},\qquad
+         c_i\in\mathbb Z,\quad \sum_i c_i=0.
+\end{equation}
+Use the union of all finite supports and pad exponents by zero. On wild equations subtract the Witt value at infinity after adjoining a solution there. Then each right side is a Witt sum of finitely many terms
+\begin{equation}\tag{7}\label{eq:7}
+                   V^j[\alpha/(z-a_i)^{m'}],
+       \qquad 0\le j<e,\quad m'\ge1,\quad \alpha\in L.
+\end{equation}
+Here $V$ inserts a leading zero, and $[u]=(u,0,\ldots,0)$ has length $e-j$. To see this, take ordinary partial fractions of the first coordinate, which vanishes at infinity. Subtract the corresponding sum of Teichm\"{u}ller vectors \emph{in the Witt group}. The result is in the image of $V$, with all remaining coordinates still regular and zero at infinity, and with poles in the original set. This follows from the integral polynomial laws for Witt subtraction and the additivity of $V$. Repeat for the shorter vector. The procedure incorporates all carry terms, without an assumption that Teichm\"{u}ller representatives are additive. We may include one dummy $a_i$ to ensure $m\ge1$.
+
+All preparations are finite and may be made over the algebraic closure and then descended together. Restrict to a common nonempty open of the line where the equations give the indicated \'{e}tale cyclic covers. Indeed at a point of regularity with all tame values units they are finite \'{e}tale, and the generic identifications extend after deleting a finite set. The quotients stay geometrically connected after enlarging constants because the original cover is geometric.
+
+In $U$ the groups $U^\times/U^{\times b}$ for (6) and $W_e(U)/(\operatorname{Fr}-1)W_e(U)$ for (7) are finite. It suffices to find a candidate $z$ for which all the $z-a_i$ have the same class simultaneously for each tame exponent, and each term in (7) has zero class individually. The first assertion uses the zero sum in (6). The second is sufficient by addition in the Witt quotient. Excluding finitely many parameter values for each of finitely many nonconstant affine functions is harmless.
+
+\subsection{Characteristic zero}\label{sec:3.2}
+
+Apply Hales--Jewett \cite{HJ}, in the form \cite[Theorem 1.3]{DHJ}. As in \cite[Proposition 2]{IL13}, color the words $(i_1,\ldots,i_N)\in\{1,\ldots,m\}^N$ by the tuple of tame power classes of
+\[
+                          T-\sum_{j=1}^N a_{i_j}.
+\]
+For fixed $N$ discard the finite set making any expression zero. Take $N$ large enough in terms of $m$ and an upper bound on the number of colors. On a monochromatic combinatorial line, let $s>0$ be the number of variable positions and $u$ the sum over the fixed positions. Then $T-u-sa_i$ have identical classes as $i$ varies. The desired candidate is $(T-u)/s$. Since $s$ is nonzero in the field, these are affine functions of degree one, from a list fixed by the choices of positions and fixed letters. This proves Proposition 3.1 in characteristic zero.
+
+\section{Positive characteristic}\label{sec:4}
+
+Suppose $\operatorname{char} L=p>0$. With equal weights a combinatorial line can have zero scale. Im--Larsen \cite[Proposition 2]{IL13} already avoid this for Kummer classes by choosing weights with no nonempty subset summing to zero. In the wild equations the scale enters the Artin--Schreier--Witt classes themselves. Equal multiplicative classes alone give no control of these additive classes. We arrange the two requirements simultaneously.
+
+\subsection{Difference degree}\label{sec:4.1}
+
+For a function $P$ from an additive group to an abelian group write $\Delta_uP(h)=P(h+u)-P(h)$. Its difference degree is at most $d$ if all iterated differences of length $d+1$ vanish, with arbitrary increments.
+
+\begin{lemma}\label{lem:4.1} On a finite-dimensional $\mathbb F_p$-space, a function to $W_e(U)$ whose coordinates are polynomials over $U$ of total degrees at most $b$ has difference degree bounded in terms of $p,e,b$ alone. The same bound holds after composition with an additive quotient.
+\end{lemma}
+
+\begin{proof} Ordinary finite difference lowers the degree of any nonconstant scalar polynomial by at least one, by the binomial theorem. After $b+1$ Witt differences coordinate zero therefore vanishes. All remaining coordinates have bounded ordinary degree. In fact if the maximum total degree of the finitely many universal subtraction polynomials at length $e$ is $c_0\ge1$, each difference multiplies the running degree bound by at most $c_0$, treating the increments as fixed. Thus the new bound is at most $b c_0^{b+1}$. The resulting vector is in $V W_{e-1}(U)$, and deleting the leading zero is an additive isomorphism from this subgroup onto $W_{e-1}(U)$. Induction on $e$ proves the assertion, starting with the scalar argument. An additive homomorphism commutes with every difference.
+\end{proof}
+
+\subsection{The two colorings}\label{sec:4.2}
+
+\begin{lemma}\label{lem:4.2} Let $m\ge1$, $d\ge0$ and a color bound be fixed. Write $V_0=\mathbb F_p^N$. Suppose tuples $w\in V_0^m$ have a coloring $\chi$ and, for each $1\le i\le m$ and $w$, we have a map
+\[
+              P_{i,w}:V_0\longrightarrow C_i,\qquad P_{i,w}(0)=0
+\]
+of difference degree at most $d$, with $C_i$ finite abelian groups. Bound both the palette size and the orders of the $C_i$ by the given bound. Write $w-\mathbf e_i h$ for the tuple subtracting $h$ in position $i$. For all sufficiently large $N$ there is a linearly independent tuple $(x_1,\ldots,x_m,h)$ such that, writing $x=(x_1,\ldots,x_m)$,
+\begin{equation}\tag{8}\label{eq:8}
+ \chi(x-\mathbf e_i h)=\chi(x),\qquad
+ P_{i,x-\mathbf e_i h}(h)=0
+                 \quad(1\le i\le m).
+\end{equation}
+No regularity in the subscript $w$ is assumed.
+\end{lemma}
+
+\begin{proof} Use the finite vector-space Ramsey theorem \cite[Corollary 2, pp. 428--430, with errata]{GLR}. For fixed subspace dimension $a$, target dimension $b_1\ge a$ and number of colors, every coloring of the $a$-dimensional subspaces in sufficiently high dimension has a $b_1$-space on which all those subspaces have the same color.
+
+Give every subspace its unique reduced row echelon basis, with increasing pivot positions, leading entries one and zeroes elsewhere in every pivot column. Color an $m$-space by $\chi(w)$ on that basis. Color an $(m+1)$-space of basis $(w_1,\ldots,w_m,h)$ by
+\[
+                    \big(P_{i,w-\mathbf e_i h}(h)\big)_{i=1}^m .
+\]
+Both palettes have bounded size. Find a subspace homogeneous for both colorings of dimension $m+d+1$. Indeed first take a space homogeneous for the first coloring large enough for the second application, then restrict the second coloring to its subspaces. All bases for evaluating colors remain the ambient reduced bases.
+
+Let the reduced basis of the resulting space be
+\[
+             x_1,\ldots,x_m,v_1,\ldots,v_{d+1}.
+\]
+The reduced basis of a subspace in these coordinates also gives its ambient reduced basis by taking the corresponding linear combinations. To check this, the first nonzero coefficient of a combination gives its first nonzero ambient coordinate at the pivot of the corresponding basis vector. Moreover the entries at all the original pivots reproduce the combination's coefficients.
+
+Let $b_i'$ be entry $i$ of the constant second color. Fix $i$ and form the tuple
+\[
+             w^*=x-\mathbf e_i\sum_{l=1}^{d+1}v_l .
+\]
+For a nonempty subset $S\subseteq\{1,\ldots,d+1\}$ put $h_S=\sum_{l\in S}v_l$. In the indicated basis the ordered list $(w^*+\mathbf e_i h_S,h_S)$ has coefficient rows, with $\varepsilon_j$ denoting unit rows,
+\[
+  r_j=\varepsilon_j\ (1\le j\le m,\ j\ne i),\qquad
+  r_i=\varepsilon_i-\sum_{l\notin S}\varepsilon_{m+l},\qquad
+  r_{m+1}=\sum_{l\in S}\varepsilon_{m+l},
+\]
+where the sums range over tail indices. These rows are reduced echelon. The first $m$ pivots are unchanged. At the last pivot, the first selected tail pivot, the modified row has entry $-1+1=0$. Even in characteristic two this is zero. Thus
+\[
+                        P_{i,w^*}(h_S)=b_i'
+                    \quad\text{for every nonempty }S .
+\]
+The subscript on the left is now fixed. Evaluate $\Delta_{v_1}\cdots\Delta_{v_{d+1}}P_{i,w^*}$ at zero. It is zero by hypothesis. The empty vertex contributes zero and the signed integer coefficients on the other vertices sum to $(-1)^d$. Hence $b_i'=0$ in $C_i$. This uses no division in the target. Taking $h=v_1$ in the second coloring proves the second part of (8). The tuples $x$ and $x-\mathbf e_i h$ are reduced bases of $m$-spaces in the homogeneous space, proving the first part.
+\end{proof}
+
+\subsection{Application to the cover}\label{sec:4.3}
+
+\begin{proof}[Proof of Proposition 3.1 in positive characteristic] Take $N$ large as specified below. Choose an injective $\mathbb F_p$-linear map $\ell:V_0\to L$, possible since $L$ is infinite. For $T\in L$ put
+\[
+                D_T(w)=T+\sum_{j=1}^m a_j\ell(w_j).
+\]
+Exclude the finite set of $T$ for which any $D_T(w)$ vanishes. Color $w$ by the tame power classes of $D_T(w)$ in $U$. For each $i,w$, take as $P_{i,w}(h)$ the tuple indexed by the occurrences at pole $a_i$ of (7), with entries
+\[
+     V^j\big[\alpha(\ell(h)/D_T(w))^{m'}\big]
+           \pmod{(\operatorname{Fr}-1)W_e(U)} .
+\]
+Use the appropriate $j,\alpha,m',e$ for each term, and the trivial group for an empty tuple. For fixed $i,w$ these maps vanish at zero. Before taking the quotient their coordinates have ordinary degrees bounded by the maximal pole power used in (7), because $\ell$ is linear and the denominator is fixed. By Lemma 4.1 the difference bounds are independent of $N,T,w$. Therefore $N$ can indeed be chosen first from the equations and the character bounds.
+
+Apply Lemma 4.2 and set $z=D_T(x)/\ell(h)$. The denominator is nonzero. The identities
+\[
+     z-a_i=\frac{D_T(x-\mathbf e_i h)}{\ell(h)},\qquad
+     \frac1{z-a_i}=\frac{\ell(h)}{D_T(x-\mathbf e_i h)}
+\]
+give identical tame classes in the first formula and zero wild obstructions by the second. Each possible $x,h$ with $h\ne0$ gives a fixed affine polynomial in $T$ of nonzero slope. They form a finite list. Removing parameter values above the excluded set for each candidate completes the proof.
+\end{proof}
+
+\section{Separating conjugate fibres}\label{sec:5}
+
+Fix an infinite finitely generated field $k$, a finite Galois extension $L/k$ with group $\Gamma$ and a prepared cover over $L$ as in \S3, with $A$ over $k$. For a conjugate by $\gamma\in\Gamma$ put a superscript $\gamma$ on the variety, map or polynomial. Thus $\phi^\gamma$ again has target $A$. The cover is unramified at infinity. For this section $\Lambda$ can be any fixed nonempty finite family of affine polynomials of degree one over $L$.
+
+\subsection{A single line for all candidates}\label{sec:5.1}
+
+\begin{lemma}\label{lem:5.1} There exists $y\in L$ with the following property. For each $\lambda\in\Lambda$, consider over $L(t)$ the conjugate fields for the covers
+\begin{equation}\tag{9}\label{eq:9}
+               f^\gamma(P_\gamma)
+                   =\lambda^\gamma(\gamma(y)+t),\qquad\gamma\in\Gamma .
+\end{equation}
+Their compositum is geometrically connected with group the product of the $|\Gamma|$ deck groups. The same product assertion holds for two such families in two independent variables $t,t'$, with any candidates $\lambda,\lambda'$ including the case $\lambda=\lambda'$.
+\end{lemma}
+
+\begin{proof} Write $a$ for a branch value of $f$. All branch values in (9) have the form
+\[
+                   (\lambda^\gamma)^{-1}(\gamma(a))-\gamma(y).
+\]
+They are finite. We may and do include all branch values in $L$ in the preparations. For distinct indices $\gamma,\gamma'$ equality between two values imposes a proper affine linear constraint over $k$ on $y$ in the $k$-vector space $L$, or has no solution. Indeed $\gamma-\gamma'$ is a nonzero $k$-linear map. Exclude all these coincidences for each fixed candidate. Infinitude of $k$ permits avoiding a finite union of proper affine subspaces. No separation between different candidates in the same variable is required.
+
+Work now over $\bar k$. The fields of (9) are Galois and remain of the original degrees. The intersection of any one with the compositum of the preceding ones is unramified everywhere on the projective line. At a branch point of that one, every preceding cover is \'{e}tale, and the compositum of \'{e}tale covers is unramified there. Elsewhere the one cover is unramified. This includes infinity. A connected everywhere unramified cover of the projective line over an algebraically closed field has degree one by Riemann--Hurwitz \cite[IV, \S2]{Ha}. Thus the fields are successively linearly disjoint, with no tameness assumption. The arithmetic degrees over $L(t)$ are at most the same product and hence equal it. Equivalently the product of these covers over the common \'{e}tale open is geometrically integral. For two independent variables take the product over $L$ of the two geometrically integral varieties. Its geometric integrality proves the last assertion.
+\end{proof}
+
+\subsection{Full degree on specialization}\label{sec:5.2}
+
+At a parameter $t\in k$ write $M_{\lambda,t}$ for the field over $L$ generated by all coordinates of all the fibres in (9). Work only over the common \'{e}tale open. Within a fibre the field of any one point contains all the others since the deck transformations are defined over $L$. The action of its Galois group is faithful and commutes with the regular deck action, so the fibre field is Galois of degree at most $|B|$. Say that the specialization has full degree if
+\begin{equation}\tag{10}\label{eq:10}
+                    [M_{\lambda,t}:L]=|B|^{|\Gamma|}.
+\end{equation}
+Equality means that the Galois action over $L$ permits moving any one point in a single fibre to any other point of that fibre while fixing every other fibre pointwise.
+
+\begin{lemma}\label{lem:5.2} Given a finite separable extension $M/L$, there exist infinitely many $t\in k$ for which all candidates have full degree and each $M_{\lambda,t}$ is linearly disjoint from $M$ over $L$. We can exclude any additional finite set of parameters.
+\end{lemma}
+
+\begin{proof} For a fixed candidate base change the product cover to $M$. It is geometrically integral over $M$ by Lemma 5.1, so its function field has degree $|B|^{|\Gamma|}$ over $M(t)$. Viewed over $k(t)$ the degree is $[M:k]|B|^{|\Gamma|}$ and the extension is separable. Choose a primitive element. After removing finitely many base points its polynomial gives the whole finite \'{e}tale algebra over the open, now viewed over $k$. Indeed the element and the expressions of a finite set of generators in its powers have only finitely many denominators. Equivalently the map from the monogenic algebra is an isomorphism generically, hence after localization. Exclude also the discriminant zeros.
+
+An infinite field finitely generated over its prime field is Hilbertian. Use \cite[Chapter 9, Theorem 4.2]{La} for global fields and the finitely generated extension property, as in \cite[Proposition 7.5 and proof of Corollary 7.7 in the author text]{BS} or \cite[Chapters 12--13]{FJd}. In characteristic $p$ start from a rational function subfield $\mathbb F_p(u)$ with $u$ transcendental. This global field is Hilbertian and imperfect, hence strongly Hilbertian by \cite[Theorem 7.1]{BS}. Thus the starting field meets the hypothesis of \cite[Proposition 7.5]{BS}. We need only the separable form of Hilbert irreducibility. Apply it to the finite list of irreducible polynomials just obtained over $k(t)$, imposing all the indicated finite exclusions. For each candidate the specialized algebra is a field of the original degree over $k$, thus a field of the product degree over $M$. It identifies, after the chosen embedding of $M$, with the compositum of $M$ and the selected fibre fields. Indeed each coordinate projection gives a point and the fibre algebra is generated by their coordinates over $M$. These points generate all the fibres by the deck action. This proves (10) and the disjointness separately for each candidate. Repeating with any already chosen parameters excluded gives infinitude.
+\end{proof}
+
+The order of the choices is important. The affine list comes first, then the single translation $y$, then the Hilbert condition for each entry. Only after these conditions hold do we ask which entry has split fibre over the large field. No irreducibility over that large field has been used.
+
+\section{Free Galois orbits}\label{sec:6}
+
+\subsection{Choosing the ground fields}\label{sec:6.1}
+
+Assume first that $F$ is perfect and satisfies (3), and let $E/F$ be finite Galois. Take an infinite finitely generated $k\subset F$ defining $A$, and $L/k$ finite Galois, so that all data of (1) and \S3 are over $L$ and $E\subset FL$. Here is a justification even when $F$ has infinite transcendence degree. Choose the finite collection of models, functions, deck transformations, constants and identifications over the algebraic closure first. Include also generators of $E/F$. Their coefficients are contained in a finite separable extension of $F$. Include in $k$ coefficients defining $A$ and coefficients of separable polynomials over $F$ having the required elements as roots. Include a transcendental element over the prime field in positive characteristic. This is where we use the exclusion of locally finite fields, to make $k$ infinite. It is sharp since every rational point of an abelian variety over a locally finite field is defined together with the variety over some finite field and is torsion. The splitting field of the polynomials over $k$ in the chosen closure gives $L$. The geometric identities, connectedness and nonconstancy hold over these smaller fields since they hold after field extension.
+
+Use the groups and fields
+\[
+ U=FL,\quad H=\operatorname{Gal}(U/F)\hookrightarrow\Gamma=\operatorname{Gal}(L/k),
+ \quad H_E=\operatorname{Gal}(U/E),\quad H/H_E=\Delta .
+\]
+We identify $H$ with its restriction to $L$ since $L/k$ is normal and $U$ is the compositum. The group $H$ may be a proper subgroup of $\Gamma$. By (3) the character bounds in Proposition 3.1 hold over $U$.
+
+\subsection{Individual movement of conjugates}\label{sec:6.2}
+
+Take the list of Proposition 3.1 and choose $y$ by Lemma 5.1. Delete finitely many parameters $t$ so that $T=y+t$ avoids the exceptional set and Lemma 2.3 applies to all the candidate fibres and all their conjugates. Indeed each argument in (9) has nonzero slope. Fix any finite separable extension $M$ of $L$ in the same algebraic closure, to contain the coordinates used in earlier steps. Choose $t\in k$ by Lemma 5.2, and then a candidate $\lambda$ for which the fibre of $f$ over $\lambda(y+t)$ splits over $U$. Write $M_t=M_{\lambda,t}$ for this candidate and take any point $P$ of that fibre. Put $Q=\phi(P)$. We have $Q\in A(U)$ and $Q\in A(M_t)$ simultaneously.
+
+For each $h\in H$ the point $hP$ on $C^h$ belongs to the fibre in (9) indexed by $h$. This follows by applying $h$ to its defining equations, since $t\in k$. In particular $hQ=\phi^h(hP)$ lies in $A(M_t)$, even though $H$ was defined by the large field. We claim that the $|H|$ vectors $hQ$ are independent modulo $A(M)\otimes\mathbb Q$ inside $A(\bar F)\otimes\mathbb Q$. Since tensoring with $\mathbb Q$ preserves the inclusion of $A(\bar k)$ in $A(\bar F)$, we can test this in the smaller space. Indeed suppose their rational linear combination belongs to that subspace. By (10) and disjointness from $M$ we can move $hP$ to $\delta^h(hP)$ by a Galois automorphism over $M$, fixing every other indexed fibre pointwise. This automorphism exists first on $M M_t$ and extends to an algebraic closure of $k$, which is enough since every point in the relation is algebraic over $k$. We do not require the automorphism to fix $F$. Subtracting the original relation from its transform gives the coefficient of $hQ$ times the conjugate of (5), hence that coefficient is zero. This works for each $h$. Only separable extensions of the small field have entered the construction of the points.
+
+Now let
+\[
+               P_t=\sum_{u\in H_E}uQ\in A(E).
+\]
+The translates of this sum by $\Delta$ are sums over disjoint cosets in the independent family. Hence they are independent modulo the previous space. This is the regular representation: left translation permutes the cosets regularly. Enlarge $M$ by $M_t$ and repeat. All points in each new orbit are defined over its own $M_t$, independently of the earlier compositum. In particular their degrees over $k$ are at most
+\begin{equation}\tag{11}\label{eq:11}
+                        [L:k]\, |B|^{[L:k]}.
+\end{equation}
+This proves (2) for perfect $F$. In fact the proof of this part needs perfection only in choosing the finite data separably over $F$.
+
+\subsection{Imperfect fields}\label{sec:6.3}
+
+Suppose $F$ has characteristic $p>0$, and write $F_\infty$ for its perfection in the fixed closure. Finite separable extensions correspond under passage to the perfection, with unchanged absolute Galois group. Indeed an automorphism extends uniquely over purely inseparable roots, and the separable closure followed by perfection is an algebraic closure. Thus $E_\infty=E F_\infty$ is the perfection of $E$, the group $\Delta$ is unchanged, and (3) persists.
+
+Apply \S\S6.1--6.2 over $F_\infty$, requiring $k$ to contain a fixed finitely generated field of definition $k_A\subseteq F$ of $A$. All the resulting points $P_t$ are defined over $E_\infty$ and in separable extensions $M_t/k$ satisfying (11). Choose \emph{one} $a\ge0$ with $k^{p^a}\subset F$, possible by finite generation. Define $k_0=k_A k^{p^a}\subseteq F$. For a projective coordinate ratio $\alpha$ of any of the points relative to this model, $\alpha^{p^a}$ is separable over $k^{p^a}$, hence separable over $E$. It also lies in the purely inseparable extension $E_\infty/E$, so belongs to $E$. The same applies to all conjugate points. All these powers for a given orbit lie in $M_t^{p^a}$, of the original bounded degree over $k^{p^a}$.
+
+The relative $p^a$-Frobenius on $A$ over $k_A$ gives points on the Frobenius twist with exactly these coordinate powers. Follow by the corresponding Verschiebung, defined over $k_A$, to get $[p^a]P_t$ on $A$ itself. Here we use the usual factorization of multiplication through relative Frobenius on abelian varieties \cite[\S\S10.23--24]{CO}. These points are rational over $E$ and have degree over $k_0$ bounded by (11), since they are defined over $k_0M_t^{p^a}$ and
+\[
+       [k_0 M_t^{p^a}:k_0]\le [M_t^{p^a}:k^{p^a}]=[M_t:k].
+\]
+Multiplication by $p^a$ is invertible on the rationalized point group and commutes with the Galois action. Thus all independence assertions descend, with the same $a$ for the entire sequence. This proves Theorem B. Taking $E=F$ and using \S2.1 proves Theorem A.\qed
+
+\subsection{The full representation}\label{sec:6.4}
+
+For each rational irreducible representation of $G_F$ with open kernel, take the corresponding finite Galois extension $E/F$. The regular representation of $\Delta$ contains this simple representation. Thus every such representation occurs with infinite multiplicity in $A(F^{\mathrm{sep}})\otimes\mathbb Q$. Each vector has finite orbit, being a finite rational combination of points of finite orbit. Every vector is in a finite-dimensional semisimple subrepresentation by averaging on a finite quotient. The entire representation is therefore a sum of simple subrepresentations, hence semisimple. For countable $F$ each indicated multiplicity is exactly countably infinite. In particular, for $A$ satisfying (1), this describes the representation on restriction to \emph{each} topologically finitely generated closed subgroup of the absolute Galois group of an infinite finitely generated field of definition. Its fixed field has the same separable closure and remains non-locally-finite.
+
+\section{Uniformity in the fixed field}\label{sec:7}
+
+We prove Theorem C. Fix $A/k$ over the given number field. In the notation of \S\S5--6 take $L/k$ Galois carrying the prepared data and put $F=\bar k^\Pi$, $U=FL$. Then $G_F=\Pi$ and $G_U$ has index at most $[L:k]$ in $\Pi$. For $r\ge1$ the Schreier bound is $1+[\Pi:G_U](r-1)$. We use the weaker upper bound $1+r[L:k]$ on the number of topological generators, valid also for the trivial group. Thus a character to $\mathbb Z/b$ has at most $b^{1+r[L:k]}$ possibilities. The list $\Lambda$ of Proposition 3.1 and all its exceptions can therefore be chosen independently of $\Pi$, as can $y$ in Lemma 5.1. We use rational integers $t$ in (9), so even the line parameters will be common to all subgroups.
+
+\subsection{A supply of pairwise disjoint fields}\label{sec:7.1}
+
+Let $X\ge3$ and take $1\le t\le X$. Delete the finitely many excluded parameters of the preceding arguments, including the exceptional fibres of Lemma 2.3 for all candidates and their conjugates. Delete also those failing (10) for at least one candidate. On the remainder form a graph by putting an edge between distinct $t,t'$ if
+\begin{equation}\tag{12}\label{eq:12}
+               [M_{\lambda,t} M_{\lambda',t'}:L]
+                            < |B|^{2|\Gamma|}
+\end{equation}
+for some $\lambda,\lambda'\in\Lambda$.
+
+Here are the estimates needed for this graph. A thin subset of affine $j$-space over $\mathbb Q$ has $O(X^{j-1/2}\log X)$ integral points of sup norm at most $X$ by Cohen \cite{Coh}, in the form \cite[Theorem 3.4.4]{Se}. The implied constant may depend on the thin set. Recall that thin sets are contained in finite unions of proper closed sets and images of rational points under generically finite dominant maps of degree greater than one from irreducible varieties of the same dimension.
+
+For a single candidate the exceptions to (10) over $L$ are thin. Indeed the cover is a connected finite Galois cover on the chosen open by Lemma 5.1. The image of the Galois group of the field of a base point in the permutation action on its fibre is a subgroup of the regular group, up to conjugation. If proper, it fixes a point in the quotient by some proper subgroup, so that the base point lifts to a rational point on that quotient cover. There are only finitely many such subgroups and the quotient covers are geometrically integral of degree greater than one. Equivalently use \cite[Proposition 3.3.1]{Se}. The same argument on the product in two independent variables proves thinness for (12), including when the candidates coincide. Pulling the exceptions back to rational tuples gives thin sets over $\mathbb Q$ by \cite[Proposition 3.2.1]{Se}, since $L/\mathbb Q$ is finite. The exceptional sets are fixed before $X$ and $\Pi$ vary.
+
+Consequently the graph has $v=X-O(\sqrt X\log X)$ vertices and at most $O(X^{3/2}\log X)$ edges. It contains an independent set $\mathcal I$ of size
+\begin{equation}\tag{13}\label{eq:13}
+                   |\mathcal I|\ \gg\ \sqrt X/\log X .
+\end{equation}
+Indeed put the vertices in uniformly random order and retain each earlier than every neighbor. Adjacent vertices cannot both survive. The expected count is the sum of $1/(1+\deg t)$ and is at least $v^2/(v+2e_0)$ by Cauchy--Schwarz, where $e_0$ is the number of edges.
+
+\subsection{Independence with only pairwise disjointness}\label{sec:7.2}
+
+Fix any of the subgroups $\Pi$. For each $t\in\mathcal I$ choose a candidate with split fibre over $U$ and a point in it, giving $Q_t$ as in \S6 and $M_t=M_{\lambda,t}$. All $M_t/L$ are Galois. For distinct indices they are linearly disjoint in pairs by (12) and (10). No claim of joint disjointness is available from this graph.
+
+Let $M$ be their finite compositum, $J=\operatorname{Gal}(M/L)$ and $J_t=\operatorname{Gal}(M/M_t)$. For a subgroup $I$ write $e_I=|I|^{-1}\sum_{\tau\in I}\tau$ on $A(M)\otimes\mathbb Q$. A relation among the points $hQ_t$ for $h\in H=\operatorname{Gal}(U/F)$ can be written $\sum_{t\in\mathcal I}v_t=0$, where each $v_t$ is a rational combination at index $t$. Apply $e_{J_t}-e_J$. On each other $M_{t'}$ the action of $J_t$ surjects onto $\operatorname{Gal}(M_{t'}/L)$ by pairwise disjointness and normality. Thus the two averages agree there. On the selected $v_t$ we find
+\[
+                            v_t=e_J v_t .
+\]
+It is $J$-invariant. The one-fibre movement of \S6.2, now lifting an automorphism of $M_t/L$ to $M/L$, forces all its coefficients to vanish. This proves independence for all the indices together. In particular the orbit sums
+\[
+                            R_t=\sum_{h\in H}hQ_t
+\]
+are independent in $A(F)$ and have degree over $k$ bounded by (11).
+
+\subsection{Heights}\label{sec:7.3}
+
+Use a symmetric ample line bundle $\mathcal L$ giving $\widehat h$. With absolute logarithmic height $h$ on the line, for all geometric points on our fixed curve we have
+\[
+                   \widehat h(\phi(P))\le C_1 h(f(P))+C_2.
+\]
+Indeed the canonical height differs by a bounded function from a Weil height of $\mathcal L$ \cite[Theorem 1.1 and Example 1]{CS}. For a large integer $b_2$ the bundle $f^*\mathcal O(b_2)\otimes(\phi^*\mathcal L)^{-1}$ has positive degree, hence is ample on the curve. Its height is bounded below since a power gives a projective embedding. The height machine gives the estimate, with constants over the fixed field of definition \cite{La}. Each affine function $\lambda(y+t)$ on our finite list has height at most $\log X+O(1)$ for $1\le t\le X$, directly by the local triangle inequalities. The same height bound for $Q_t$ holds for its conjugates because the height is defined over $k$ and the action on $U$ fixes $k$.
+
+By the canonical quadratic form inequality,
+\[
+      \widehat h(R_t)\le |H|\sum_{h\in H}\widehat h(hQ_t)
+                    \le C_3\log X+C_4
+\]
+for fixed $C_3>0$, $C_4\ge0$, since the sum over conjugates and the prefactor together cost at most $|H|^2\le [L:k]^2$. Take $X=\lfloor\exp(H_{\mathrm{max}}/(2C_3))\rfloor$ for height cutoff $H_{\mathrm{max}}\ge2C_4$. For all sufficiently large cutoffs (13) is at least $\exp(cH_{\mathrm{max}})$ for any fixed $0<c<1/(4C_3)$. This proves (4). Only the palette and finite lists and the constants in the counting and height estimates used $r$. The degree bound (11) did not.\qed
+
+\section{Consequences for curves}\label{sec:8}
+
+\subsection{A nonempty open set of tuples}\label{sec:8.1}
+
+We record a consequence for the curve itself which does not use abelian varieties or Hilbert irreducibility. It concerns the question of \cite[Conjecture 5]{IL13}, extending their Corollary 4 under the stated field hypothesis.
+
+\begin{corollary}\label{cor:8.1} Let $k$ be an infinite perfect field and $C/k$ a smooth projective geometrically connected curve admitting a finite abelian Galois map to the line over $\bar k$. There exists a finite Galois extension $L/k$ such that for every $r\ge1$ and every tuple in the open subgroup $G_L^r\subset G_k^r$, the simultaneous fixed field contains infinitely many points of $C$. More generally, perfection here can be replaced by the existence of the prepared covering data of \S3 over a finite separable extension of $k$.
+\end{corollary}
+
+\begin{proof} Choose $L$ over which the cover and the data of \S3 are prepared. This involves no colors, so $L$ is independent of $r$. The simultaneous fixed field $U$ contains $L$ and its absolute group is generated topologically by the tuple. In fact $k^{\mathrm{sep}}$ is a separable closure of every intermediate field of $k^{\mathrm{sep}}/k$. Proposition 3.1 gives split fibres for a finite list of nonconstant affine substitutions applied to all but finitely many elements of the infinite $L$. A finite set of values of $z$ has only finitely many inverse images under this list. Hence infinitely many distinct fibres contribute. The same proof covers the identity map of the line.
+\end{proof}
+
+In particular this includes the split hyperelliptic situation of \cite[Corollary 4]{IL13} over infinite imperfect fields of characteristic different from two. The preparation in that case is Kummer only. The branch points are separable for the smooth double cover, and all additional square roots can be taken in a finite separable extension.
+
+For an imperfect base the group law on $A$ allowed the descent of \S6.3 by multiplication. We do not assert that the identical descent of individual points works for an arbitrary curve.
+
+\subsection{One wild example}\label{sec:8.2}
+
+For the additive equation in characteristic two
+\[
+              u^2-u=\alpha/z+\beta/(z-1)
+\]
+with $\alpha\beta\ne0$, consider how to control both poles as the scale varies. In \S4 the two wild tests at fixed $w$ are the additive classes of $\alpha\ell(h)/D_T(w)$ and $\beta\ell(h)/D_T(w)$. Each has difference degree at most one. In the homogeneous space it suffices to compare the directions $v_1,v_2,v_1+v_2$ with the subscript fixed separately for each pole. An additive function taking one value on those three vectors takes value zero there. The argument at higher Witt length replaces this three-vector identity by the full mixed difference. Neither the order of the wild group nor the conductors of its characters are bounded in Theorems A and B.
+
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{IL26}
+
+\bibitem[BS]{BS} L. Bary-Soroker, On pseudo algebraically closed extensions of fields, \emph{Journal of Algebra} 322 (2009), 2082--2105. Section numbering in the author text of 16 July 2009.
+
+\bibitem[CO]{CO} C.-L. Chai and F. Oort, Moduli of abelian varieties and $p$-divisible groups, in \emph{Arithmetic Geometry}, Clay Mathematics Proceedings 8, American Mathematical Society, 2009, 441--536. Sections 10.23--24 in the authors' text.
+
+\bibitem[CS]{CS} G. S. Call and J. H. Silverman, Canonical heights on varieties with morphisms, \emph{Compositio Mathematica} 89 (1993), 163--205.
+
+\bibitem[Coh]{Coh} S. D. Cohen, The distribution of Galois groups and Hilbert's irreducibility theorem, \emph{Proceedings of the London Mathematical Society} (3) 43 (1981), 227--250.
+
+\bibitem[DHJ]{DHJ} D. H. J. Polymath, A new proof of the density Hales--Jewett theorem, \emph{Annals of Mathematics} 175 (2012), 1283--1327.
+
+\bibitem[FJ]{FJ} G. Frey and M. Jarden, Approximation theory and the rank of abelian varieties over large algebraic fields, \emph{Proceedings of the London Mathematical Society} (3) 28 (1974), 112--128.
+
+\bibitem[FJd]{FJd} M. D. Fried and M. Jarden, \emph{Field Arithmetic}, third edition, Ergebnisse der Mathematik und ihrer Grenzgebiete 11, Springer, 2008.
+
+\bibitem[GLR]{GLR} R. L. Graham, K. Leeb and B. L. Rothschild, Ramsey's theorem for a class of categories, \emph{Advances in Mathematics} 8 (1972), 417--433, and errata, \emph{ibid.} 10 (1973), 326--327.
+
+\bibitem[HJ]{HJ} A. W. Hales and R. I. Jewett, Regularity and positional games, \emph{Transactions of the American Mathematical Society} 106 (1963), 222--229.
+
+\bibitem[Ha]{Ha} R. Hartshorne, \emph{Algebraic Geometry}, Graduate Texts in Mathematics 52, Springer, 1977.
+
+\bibitem[IL08]{IL08} B.-H. Im and M. Larsen, Abelian varieties over cyclic fields, \emph{American Journal of Mathematics} 130 (2008), 1195--1210. Numbering follows the author text posted on 1 June 2006 (version 3).
+
+\bibitem[IL13]{IL13} B.-H. Im and M. Larsen, Some applications of the Hales--Jewett theorem to field arithmetic, \emph{Israel Journal of Mathematics} 198 (2013), 35--47. Numbering follows the author text of 6 February 2012.
+
+\bibitem[IL21]{IL21} B.-H. Im and M. Larsen, Abelian varieties and finitely generated Galois groups, in \emph{Abelian Varieties and Number Theory}, Contemporary Mathematics 767, American Mathematical Society, 2021, 1--12. Numbering follows the author text posted on 11 February 2019.
+
+\bibitem[IL26]{IL26} B.-H. Im and M. Larsen, Virtual freeness for abelian varieties over boundedly generated fields, arXiv:2510.00750, revision of 23 July 2026, first posted on 1 October 2025 as \emph{Elliptic curves and finitely generated Galois groups}. Comparison only. No result is used in the proof.
+
+\bibitem[Ka]{Ka} B. Kahn, D\'{e}monstration g\'{e}om\'{e}trique du th\'{e}or\`{e}me de Lang--N\'{e}ron et formules de Shioda--Tate, Fields Institute Communications 56 (2009), 149--155. Numbering follows the author text.
+
+\bibitem[L]{L} M. Larsen, Rank of elliptic curves over almost separably closed fields, \emph{Bulletin of the London Mathematical Society} 35 (2003), 817--820.
+
+\bibitem[La]{La} S. Lang, \emph{Fundamentals of Diophantine Geometry}, Springer, 1983.
+
+\bibitem[Mi]{Mi} J. S. Milne, Abelian varieties, in \emph{Arithmetic Geometry}, Springer, 1986, 103--150. Numbering follows the revision of 2 January 2022.
+
+\bibitem[Mu]{Mu} D. Mumford, \emph{Abelian Varieties}, Tata Institute of Fundamental Research Studies in Mathematics 5, Oxford University Press, 1970.
+
+\bibitem[Oo]{Oo} F. Oort, Finite group schemes, local moduli for abelian varieties, and lifting problems, \emph{Compositio Mathematica} 23 (1971), 265--296.
+
+\bibitem[Pi]{Pi} G. P. Pirola, Curves on generic Kummer varieties, \emph{Duke Mathematical Journal} 59 (1989), 701--708.
+
+\bibitem[Po]{Po} F. Pop, The Oort conjecture on lifting covers of curves, \emph{Annals of Mathematics} 180 (2014), 285--322.
+
+\bibitem[Se]{Se} J.-P. Serre, \emph{Topics in Galois Theory}, second edition, notes by H. Darmon, A K Peters, 2008.
+\end{thebibliography}
+
+\end{document}

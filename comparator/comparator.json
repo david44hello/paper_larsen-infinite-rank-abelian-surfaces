@@ -1,0 +1,37 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "LarsenRank",
+  "definition_names": [],
+  "theorem_names": [
+    "LarsenRank.lemma_2_1_chi",
+    "LarsenRank.lemma_2_1_theta",
+    "LarsenRank.lemma_2_3_step",
+    "LarsenRank.prop_3_1_char_zero",
+    "LarsenRank.prop_3_1_char_zero_kummer",
+    "LarsenRank.lemma_4_1_scalar",
+    "LarsenRank.lemma_4_1_comp",
+    "LarsenRank.lemma_4_1_witt",
+    "LarsenRank.lemma_4_2_cube",
+    "LarsenRank.lemma_4_2",
+    "LarsenRank.sec_4_3_identities",
+    "LarsenRank.prop_3_1_char_p",
+    "LarsenRank.lemma_5_1_choice",
+    "LarsenRank.sec_6_2_independent",
+    "LarsenRank.sec_6_2_block_sums",
+    "LarsenRank.sec_6_2_sequence",
+    "LarsenRank.eq_3_open_subgroup",
+    "LarsenRank.sec_7_character_count",
+    "LarsenRank.sec_7_1_independent_set",
+    "LarsenRank.eq_13",
+    "LarsenRank.sec_7_3_quadratic",
+    "LarsenRank.sec_7_3_choice",
+    "LarsenRank.sec_7_2_invariant",
+    "LarsenRank.sec_8_2_three_vectors"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
