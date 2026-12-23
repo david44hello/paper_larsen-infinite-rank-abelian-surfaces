@@ -1,10 +1,11 @@
 # Larsen's Infinite-Rank Conjecture Holds for Abelian Surfaces in Every Characteristic
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v201` (December 17, 2026)  
-**Zenodo Concept DOI:** [10.5281/zenodo.25319099](https://doi.org/10.5281/zenodo.25319099)
-
-This repository contains the frozen manuscript (`v201`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Larsen's Infinite-Rank Conjecture Holds for Abelian Surfaces in Every Characteristic*.
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/AWFPK.MRPTY  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25561999  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25319099  
+**Hexagon:** https://hexagonmath.org/2612.03349  
 
 ## Summary
 
@@ -12,28 +13,13 @@ Over any field `F` that is not algebraic over a finite field and whose absolute 
 
 ## Repository Contents
 
-| Path | Description |
-| --- | --- |
-| `paper/larsen_infinite_rank_abelian_surfaces_v201.pdf` | Frozen `v201` manuscript PDF (15 pages) |
-| `paper/larsen_infinite_rank_abelian_surfaces.tex` | Public LaTeX source for `v201` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`LarsenRank`, `24` unconditional `PROVED` declarations across `19` `.lean` files, `0` custom axioms) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
+- `paper/larsen_infinite_rank_abelian_surfaces_v2.pdf` — Frozen `v2` manuscript PDF (15 pages).
+- `paper/larsen_infinite_rank_abelian_surfaces_v2.tex` — Standalone public LaTeX source for `v2`.
+- `lean/`, `comparator/` — Pure-Mathlib Lean 4 companion and `lake comparator` challenge harness (pinned at tag [`v2`](https://github.com/david44hello/paper_larsen-infinite-rank-abelian-surfaces/tree/v2/lean), Apache License 2.0).
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Scope (`24` unconditional `PROVED` declarations, `0` conditional `PROVED GIVEN`, `0` custom axioms; Theorems A, B, and C kept in paper):** The main combinatorial and algebraic steps of the proofs are verified in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`) and checked with `lake comparator` using `nanoda 0.4.32`, including the class-level forms of Proposition 3.1 in every characteristic (power and Artin–Schreier–Witt classes), Lemma 4.1 (for polynomial coordinates and Witt vectors), Lemma 4.2, the choice of translation in Lemma 5.1, and the independence and counting steps of Sections 6 and 7, including (13). See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
-
-## How to Verify
-
-From the repository root:
-
-```bash
-sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS
-(cd lean && bash scripts/check.sh)
-```
-
-For the sandboxed comparator check, see [`comparator/README.md`](comparator/README.md).
+Lean 4 source: https://github.com/david44hello/paper_larsen-infinite-rank-abelian-surfaces/tree/v2/lean (checked with `lake comparator` using `nanoda` 0.4.32). All 24 checked statements (24 pure-Mathlib combinatorial and algebraic steps backing the proofs: open-subgroup counting after display 3, Riemann–Roch, theta-divisor, and orbit steps in Lemmas 2.1 and 2.3, class-level forms of Proposition 3.1 in characteristic zero and positive characteristic, polynomial-coordinate and Witt-vector steps in Lemma 4.1, cube-identity and two-coloring steps in Lemma 4.2, substitution identities in Section 4.3, translation choice in Lemma 5.1, linear-independence and orbit-sum steps in Section 6.2, character-count, independent-set, display 13, and quadratic-form steps in Section 7, and the three-vector wild example in Section 8.2) are proved unconditionally using only Lean's three standard axioms. Theorems A–C, Corollary 8.1, Lemmas 2.2 and 5.2, the geometric input of Lemma 2.1, Artin–Schreier–Witt cover geometry, Hilbert irreducibility, Cohen's thin-set bound, and canonical height comparisons are not formalized as stated.
 
 ## License
 
